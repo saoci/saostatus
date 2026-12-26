@@ -1,0 +1,94 @@
+name: Release
+
+'on':
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.event.deleted != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: 核对项目版本与发布标签
+        id: theme
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { appendFileSync } from 'node:fs';
+          import theme from './komari-theme.json' with { type: 'json' };
+          import pkg from './package.json' with { type: 'json' };
+          import lock from './package-lock.json' with { type: 'json' };
+
+          const tag = 'v' + theme.version;
+          if (process.env.GITHUB_REF_TYPE === 'tag') {
+            assert.match(tag, /^v\d+\.\d+\.\d+$/, '正式版标签格式应为 v主版号.次版号.修订号');
+            assert.equal(process.env.GITHUB_REF_NAME, tag, '标签与 komari-theme.json 版本不一致');
+          }
+          assert.equal(pkg.version, theme.version, 'package.json 版本不一致');
+          assert.equal(lock.version, theme.version, 'package-lock.json 版本不一致');
+          assert.equal(lock.packages[''].version, theme.version, '锁文件中的项目版本不一致');
+          appendFileSync(process.env.GITHUB_OUTPUT, 'file=SaoStatus-' + tag + '.zip\n');
+          NODE
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 测试、构建并校验主题包
+        run: npm run package
+
+      - name: 校验构建目录并生成 SHA-256
+        env:
+          FILE: ${{ steps.theme.outputs.file }}
+        run: |
+          if find dist -name '_*' -print -quit | grep -q .; then
+            echo "::error::dist 中存在以下划线开头的文件或目录"
+            exit 1
+          fi
+          cd release
+          sha256sum "$FILE" > "$FILE.sha256"
+          sha256sum -c "$FILE.sha256"
+          cat "$FILE.sha256"
+
+      - name: 创建 GitHub Release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FILE: ${{ steps.theme.outputs.file }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "release/$FILE" "release/$FILE.sha256" \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            --title "SaoStatus $GITHUB_REF_NAME" \
+            --notes-file .github/release-body.md \
+            --generate-notes
+
+      - name: 保存手动构建的主题包
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v7
+        with:
+          path: release/${{ steps.theme.outputs.file }}
+          if-no-files-found: error
+          archive: false
+
+      - name: 保存手动构建的校验文件
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v7
+        with:
+          path: release/${{ steps.theme.outputs.file }}.sha256
+          if-no-files-found: error
+          archive: false

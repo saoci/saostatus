@@ -1,0 +1,44 @@
+{
+  "name": "SaoStatus",
+  "short": "saostatus",
+  "description": {
+    "zh-CN": "终端式节点列表。点击一行查看线路延迟、到期日、金额和流量，详情页可逐行查看资源趋势和网络曲线。",
+    "en": "A terminal-style monitor with node groups, traffic, ping history and individual node pages."
+  },
+  "version": "1.3.1",
+  "author": "SaoStatus",
+  "preview": "preview.png",
+  "configuration": {
+    "type": "managed",
+    "name": "SaoStatus 设置",
+    "data": [
+      { "type": "title", "name": "首页与外观" },
+      { "key": "title", "type": "string", "name": "窗口标题", "default": "", "help": "留空沿用站点名称。" },
+      { "key": "language", "type": "select", "name": "默认语言", "options": "zh-CN,zh-TW,en", "default": "zh-CN" },
+      { "key": "appearance", "type": "select", "name": "默认明暗", "options": "system,light,dark", "default": "system" },
+      { "key": "palette", "type": "select", "name": "默认配色", "options": "paper,green,amber", "default": "paper" },
+      { "key": "show_globe", "type": "switch", "name": "显示节点分布地球", "default": false, "help": "按地区标示，位置不代表服务器的真实坐标。可拖动旋转。" },
+      { "type": "title", "name": "页面背景" },
+      { "key": "background_image", "type": "string", "name": "背景图片地址", "default": "", "help": "填写公开的 HTTPS 图片直链或站内路径，如 /images/wallpaper.webp。首页和详情页共用，留空恢复默认背景。请勿填写含私密凭据的链接。" },
+      { "key": "background_opacity", "type": "number", "name": "背景图片不透明度（%）", "default": 100, "help": "范围 0 到 100。数值越小，图片越淡。设为 0 暂停加载背景图片。" },
+      { "key": "terminal_opacity", "type": "number", "name": "终端底色不透明度（%）", "default": 93, "help": "范围 75 到 100。仅在背景图加载成功后生效。设为 100 时只在窗口外显示图片，文字始终清晰。" },
+      { "key": "ascii", "type": "switch", "name": "字符背景", "default": false },
+      { "type": "title", "name": "公开监控" },
+      { "key": "refresh", "type": "number", "name": "状态刷新间隔（秒）", "default": 3, "help": "可设置为 2 至 120 秒。历史指标单独刷新。" },
+      { "key": "nodes", "type": "nodes", "name": "展示节点", "default": [], "help": "留空展示全部公开节点。仅控制页面显示，私密节点请在服务端隐藏。" },
+      { "key": "show_overview", "type": "switch", "name": "显示带宽趋势和扩展统计", "default": true },
+      { "key": "show_traffic", "type": "switch", "name": "显示流量与配额", "default": true },
+      { "key": "show_ping", "type": "switch", "name": "显示延迟与丢包", "default": true },
+      { "key": "pingtasks", "type": "pingtasks", "name": "展示探测任务", "default": [], "help": "留空展示节点的全部公开线路。" },
+      { "type": "title", "name": "费用与到期" },
+      { "key": "show_expiry", "type": "switch", "name": "显示到期时间", "default": true },
+      { "key": "show_billing", "type": "switch", "name": "显示金额和计费周期", "default": true, "help": "展开节点时访客可见，详情页也会显示价格。关闭仅影响页面，不改变服务端接口。" },
+      { "key": "usd_cny", "type": "number", "name": "1 美元折合人民币", "default": 0, "help": "仅用于汇总，填 0 保留原币种。" },
+      { "key": "eur_cny", "type": "number", "name": "1 欧元折合人民币", "default": 0, "help": "仅用于汇总，填 0 保留原币种。" },
+      { "type": "title", "name": "导航和页脚" },
+      { "key": "show_admin", "type": "switch", "name": "显示管理后台链接", "default": true },
+      { "key": "show_shell", "type": "switch", "name": "显示页面命令栏", "default": true, "help": "仅支持预设的查询和导航命令。" },
+      { "key": "footer", "type": "string", "name": "附加页脚文字", "default": "" }
+    ]
+  }
+}

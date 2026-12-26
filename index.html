@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Komari Monitor</title>
+  <meta name="description" content="A simple server monitor tool." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2334743b'/%3E%3Cpath d='m6 9 7 7-7 7m10 0h10' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
+  <script>
+    let themeMode = 'system';
+    try { themeMode = localStorage.getItem('appearance') || 'system'; } catch {}
+    document.documentElement.dataset.theme = themeMode === 'system'
+      ? matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light' : themeMode;
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>
